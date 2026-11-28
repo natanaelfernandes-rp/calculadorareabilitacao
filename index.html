@@ -13,7 +13,6 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <style>
-        /* Evita rolagem horizontal indesejada no celular e melhora o toque */
         html, body {
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
@@ -35,7 +34,7 @@
                     </div>
                 </div>
                 
-                <!-- Navigation Tabs (Grade 3 colunas no celular, linha no PC) -->
+                <!-- Navigation Tabs -->
                 <nav class="grid grid-cols-3 sm:flex gap-1.5 sm:gap-2 w-full sm:w-auto">
                     <button id="tabDespachosBtn" onclick="switchModule('despachos', this)" class="tab-btn px-2 sm:px-3 py-2.5 sm:py-2 rounded-md text-xs font-bold transition-colors bg-amber-500 text-slate-950 flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-file-signature"></i>
@@ -218,22 +217,28 @@
                 </div>
 
                 <div id="prisaoContainer" class="space-y-3">
-                    <div class="prisaon-row bg-slate-900/60 p-3 rounded-lg border border-slate-700 space-y-2.5 sm:space-y-0 sm:flex sm:items-end sm:gap-3">
-                        <div class="grid grid-cols-2 gap-2.5 flex-1">
-                            <div>
-                                <label class="block text-xs text-slate-400 mb-1">Horas</label>
-                                <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                    <div class="prisaon-row bg-slate-900/60 p-3 rounded-lg border border-slate-700 space-y-2.5 transition-colors">
+                        <div class="sm:flex sm:items-end sm:gap-3 space-y-2.5 sm:space-y-0">
+                            <div class="grid grid-cols-2 gap-2.5 flex-1">
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Horas</label>
+                                    <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Minutos</label>
+                                    <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                                </div>
                             </div>
-                            <div>
-                                <label class="block text-xs text-slate-400 mb-1">Minutos</label>
-                                <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                            <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
+                                <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:text-right">0 meses (R$ 0,00)</span>
+                                <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 rounded text-xs font-bold transition shrink-0">
+                                    Excluir
+                                </button>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
-                            <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:min-w-[85px] sm:text-right">0 meses</span>
-                            <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 rounded text-xs font-bold transition">
-                                Excluir
-                            </button>
+                        <div class="aviso-limite-linha hidden text-xs text-red-300 bg-red-950/80 border border-red-700/70 rounded px-3 py-2 flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-red-400 shrink-0"></i>
+                            <span>Esta prisão ultrapassa <strong>220 meses</strong>. O valor não pode ser contabilizado nem registrado na decisão.</span>
                         </div>
                     </div>
                 </div>
@@ -287,15 +292,22 @@
 
                 <!-- Painel de Resumo: Meses Unitários, Total de Meses e Taxa -->
                 <div class="bg-slate-950 border border-slate-700 p-3.5 sm:p-4 rounded-lg space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 text-xs text-slate-400 border-b border-slate-800 pb-2.5">
-                        <span class="font-semibold uppercase text-slate-300 shrink-0"><i class="fa-solid fa-list-ol text-amber-500 mr-1"></i> Meses Unitários:</span>
+                    <div class="flex flex-col gap-2 text-xs text-slate-400 border-b border-slate-800 pb-2.5">
+                        <span class="font-semibold uppercase text-slate-300"><i class="fa-solid fa-list-ol text-amber-500 mr-1"></i> Meses Unitários e Valores:</span>
                         <div id="lblMesesUnitariosLista" class="flex flex-wrap gap-1.5">
-                            <span class="bg-slate-900 border border-slate-700 px-2 py-0.5 rounded text-slate-300">Prisão 1: 0 meses</span>
+                            <span class="bg-slate-900 border border-slate-700 px-2 py-1 rounded text-amber-400 font-mono">Prisão 1: 0 meses (R$ 0,00)</span>
                         </div>
                     </div>
+
+                    <!-- Aviso Geral caso alguma prisão ultrapasse 220 meses -->
+                    <div id="avisoGeralLimite220" class="hidden text-xs text-red-300 bg-red-950/80 border border-red-700/80 rounded p-2.5 flex items-start gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-red-400 mt-0.5 shrink-0"></i>
+                        <span><strong>Aviso:</strong> Uma ou mais prisões ultrapassaram o limite individual de <strong>220 meses</strong> e <strong>não foram contabilizadas</strong> no total abaixo nem serão registradas na decisão.</span>
+                    </div>
+
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div class="text-sm text-slate-400 flex items-center justify-between sm:justify-start">
-                            <span>Total de Meses:</span>
+                            <span>Total de Meses Contabilizados:</span>
                             <span id="lblMeses" class="text-xl font-bold text-amber-500 ml-2">0</span>
                         </div>
                         <div class="text-sm text-slate-400 flex items-center justify-between sm:justify-end">
@@ -510,6 +522,8 @@
 
     <script>
         const SENHA_GERENCIAMENTO = "1385";
+        const LIMITE_MAX_MESES_PRISAO = 220;
+        const VALOR_POR_MES = 28000;
         
         const firebaseConfig = {
             databaseURL: "https://sistema-judiciario-rp-default-rtdb.firebaseio.com/"
@@ -522,6 +536,10 @@
         let acaoPendentePosSenha = null;
         let currentModule = 'despachos';
         let dadosEquipe = { Juiz: [], Advogado: [], Psicologo: [], Tiros: [] };
+
+        function formatarMoedaBRL(valor) {
+            return "R$ " + valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
 
         // Controle do Modal de Senha com máscara (*)
         function solicitarAutenticacao(callbackSucesso) {
@@ -580,7 +598,6 @@
             else el.classList.add("hidden");
         }
 
-        // Normaliza estrutura vinda do Firebase (suporta Array ou Objeto sem perder dados)
         function normalizarListaCategoria(rawCat) {
             if (!rawCat) return [];
             const arr = Array.isArray(rawCat) ? rawCat : Object.values(rawCat);
@@ -804,7 +821,6 @@
         function atualizarSelectsEListas() {
             const tipos = ['Juiz', 'Advogado', 'Psicologo', 'Tiros'];
             
-            // Preenche Selects do Módulo Despachos (APENAS ATIVOS)
             tipos.forEach(tipo => {
                 const select = document.getElementById(`select${tipo}`);
                 if (select) {
@@ -842,7 +858,6 @@
                 }
             });
 
-            // Preenche Select Juiz da Calculadora de Taxa (APENAS ATIVOS)
             const selectReabJuiz = document.getElementById("selectReabJuiz");
             if (selectReabJuiz) {
                 const valJuiz = selectReabJuiz.value;
@@ -870,7 +885,6 @@
                 toggleManualInput('ReabJuiz');
             }
 
-            // Preenche Select Advogado da Calculadora de Taxa (APENAS ATIVOS)
             const selectReabAdv = document.getElementById("selectReabAdv");
             if (selectReabAdv) {
                 const valAdv = selectReabAdv.value;
@@ -898,7 +912,6 @@
                 toggleManualInput('ReabAdv');
             }
 
-            // Renderiza Lista Completa na Aba Gerenciar Equipe
             const listaVisual = document.getElementById("listaMembrosVisual");
             if (listaVisual) {
                 listaVisual.innerHTML = "";
@@ -1073,23 +1086,29 @@
         function addPrisaoRow() {
             const container = document.getElementById("prisaoContainer");
             const newRow = document.createElement("div");
-            newRow.className = "prisaon-row bg-slate-900/60 p-3 rounded-lg border border-slate-700 space-y-2.5 sm:space-y-0 sm:flex sm:items-end sm:gap-3";
+            newRow.className = "prisaon-row bg-slate-900/60 p-3 rounded-lg border border-slate-700 space-y-2.5 transition-colors";
             newRow.innerHTML = `
-                <div class="grid grid-cols-2 gap-2.5 flex-1">
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Horas</label>
-                        <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                <div class="sm:flex sm:items-end sm:gap-3 space-y-2.5 sm:space-y-0">
+                    <div class="grid grid-cols-2 gap-2.5 flex-1">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Horas</label>
+                            <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Minutos</label>
+                            <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Minutos</label>
-                        <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                    <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
+                        <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:text-right">0 meses (R$ 0,00)</span>
+                        <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 rounded text-xs font-bold transition shrink-0">
+                            Excluir
+                        </button>
                     </div>
                 </div>
-                <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
-                    <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:min-w-[85px] sm:text-right">0 meses</span>
-                    <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 rounded text-xs font-bold transition">
-                        Excluir
-                    </button>
+                <div class="aviso-limite-linha hidden text-xs text-red-300 bg-red-950/80 border border-red-700/70 rounded px-3 py-2 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-red-400 shrink-0"></i>
+                    <span>Esta prisão ultrapassa <strong>220 meses</strong>. O valor não pode ser contabilizado nem registrado na decisão.</span>
                 </div>
             `;
             container.appendChild(newRow);
@@ -1102,8 +1121,12 @@
         }
 
         function liveCalculateReab() {
-            let totalMinutos = 0;
+            let totalMesesValidos = 0;
+            let existePrisaoExcedente = false;
+
             const listaUnitariaEl = document.getElementById("lblMesesUnitariosLista");
+            const avisoGeralEl = document.getElementById("avisoGeralLimite220");
+
             if (listaUnitariaEl) listaUnitariaEl.innerHTML = "";
 
             const rows = document.querySelectorAll(".prisaon-row");
@@ -1115,26 +1138,58 @@
                 const horas = parseInt(row.querySelector(".input-horas").value) || 0;
                 const minutes = parseInt(row.querySelector(".input-minutos").value) || 0;
                 const mesesLinha = (horas * 60) + minutes;
-                totalMinutos += mesesLinha;
+                const valorLinha = mesesLinha * VALOR_POR_MES;
+                const valorLinhaFormatado = formatarMoedaBRL(valorLinha);
+                const excedeuLimite = mesesLinha > LIMITE_MAX_MESES_PRISAO;
 
                 const lblUnitarioLinha = row.querySelector(".lbl-meses-unitario");
-                if (lblUnitarioLinha) {
-                    lblUnitarioLinha.innerText = `${mesesLinha} ${mesesLinha === 1 ? 'mês' : 'meses'}`;
+                const avisoLinha = row.querySelector(".aviso-limite-linha");
+
+                if (excedeuLimite) {
+                    existePrisaoExcedente = true;
+                    row.classList.remove("border-slate-700");
+                    row.classList.add("border-red-600/80");
+
+                    if (avisoLinha) avisoLinha.classList.remove("hidden");
+                    if (lblUnitarioLinha) {
+                        lblUnitarioLinha.className = "lbl-meses-unitario text-xs font-mono text-red-400 font-bold sm:text-right";
+                        lblUnitarioLinha.innerText = `${mesesLinha} meses (Não contabilizado)`;
+                    }
+                } else {
+                    totalMesesValidos += mesesLinha;
+                    row.classList.remove("border-red-600/80");
+                    row.classList.add("border-slate-700");
+
+                    if (avisoLinha) avisoLinha.classList.add("hidden");
+                    if (lblUnitarioLinha) {
+                        lblUnitarioLinha.className = "lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:text-right";
+                        lblUnitarioLinha.innerText = `${mesesLinha} ${mesesLinha === 1 ? 'mês' : 'meses'} (${valorLinhaFormatado})`;
+                    }
                 }
 
+                // Exibe nos meses unitários com o valor correspondente
                 if (listaUnitariaEl) {
                     const badge = document.createElement("span");
-                    badge.className = "bg-slate-900 border border-slate-700 px-2 py-0.5 rounded text-amber-400 font-mono";
-                    badge.innerText = `Prisão ${index + 1}: ${mesesLinha} ${mesesLinha === 1 ? 'mês' : 'meses'}`;
+                    if (excedeuLimite) {
+                        badge.className = "bg-red-950/90 border border-red-700 px-2.5 py-1 rounded text-red-300 font-mono";
+                        badge.innerText = `Prisão ${index + 1}: ${mesesLinha} meses (${valorLinhaFormatado} - Não contabilizado)`;
+                    } else {
+                        badge.className = "bg-slate-900 border border-slate-700 px-2.5 py-1 rounded text-amber-400 font-mono";
+                        badge.innerText = `Prisão ${index + 1}: ${mesesLinha} ${mesesLinha === 1 ? 'mês' : 'meses'} (${valorLinhaFormatado})`;
+                    }
                     listaUnitariaEl.appendChild(badge);
                 }
             });
 
-            const meses = totalMinutos;
-            const taxaTotal = meses * 28000;
-            document.getElementById("lblMeses").innerText = meses;
-            document.getElementById("lblTaxa").innerText = "R$ " + taxaTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            return { meses, taxaTotal };
+            if (avisoGeralEl) {
+                if (existePrisaoExcedente) avisoGeralEl.classList.remove("hidden");
+                else avisoGeralEl.classList.add("hidden");
+            }
+
+            const taxaTotal = totalMesesValidos * VALOR_POR_MES;
+            document.getElementById("lblMeses").innerText = totalMesesValidos;
+            document.getElementById("lblTaxa").innerText = formatarMoedaBRL(taxaTotal);
+            return { meses: totalMesesValidos, taxaTotal, existePrisaoExcedente };
         }
 
         async function executeModuleAction() {
@@ -1192,7 +1247,6 @@
                 await salvarNaNuvem();
             }
 
-            // Rola suavemente até o resultado no celular
             const outEl = document.getElementById("outputContainer");
             if (outEl && !outEl.classList.contains("hidden")) {
                 outEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1331,7 +1385,8 @@
             const clienteNome = document.getElementById("reabClienteNome").value.toUpperCase() || "NOME DO CLIENTE";
             const clienteRP = document.getElementById("reabClienteRP").value || "0000";
 
-            const valorFormatado = "R$ " + dataData.taxaTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            // Contabiliza apenas prisões dentro do limite (<= 220 meses)
+            const valorFormatado = formatarMoedaBRL(dataData.taxaTotal);
             document.getElementById("wrapperTexto2").classList.add("hidden");
             document.getElementById("titleTexto1").innerText = "Texto Judicial / Decisão:";
 
@@ -1414,22 +1469,28 @@
             document.getElementById("reabClienteRP").value = "";
 
             document.getElementById("prisaoContainer").innerHTML = `
-                <div class="prisaon-row bg-slate-900/60 p-3 rounded-lg border border-slate-700 space-y-2.5 sm:space-y-0 sm:flex sm:items-end sm:gap-3">
-                    <div class="grid grid-cols-2 gap-2.5 flex-1">
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Horas</label>
-                            <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                <div class="prisaon-row bg-slate-900/60 p-3 rounded-lg border border-slate-700 space-y-2.5 transition-colors">
+                    <div class="sm:flex sm:items-end sm:gap-3 space-y-2.5 sm:space-y-0">
+                        <div class="grid grid-cols-2 gap-2.5 flex-1">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Horas</label>
+                                <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Minutos</label>
+                                <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Minutos</label>
-                            <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                        <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
+                            <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:text-right">0 meses (R$ 0,00)</span>
+                            <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 rounded text-xs font-bold transition shrink-0">
+                                Excluir
+                            </button>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
-                        <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:min-w-[85px] sm:text-right">0 meses</span>
-                        <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 rounded text-xs font-bold transition">
-                            Excluir
-                        </button>
+                    <div class="aviso-limite-linha hidden text-xs text-red-300 bg-red-950/80 border border-red-700/70 rounded px-3 py-2 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-red-400 shrink-0"></i>
+                        <span>Esta prisão ultrapassa <strong>220 meses</strong>. O valor não pode ser contabilizado nem registrado na decisão.</span>
                     </div>
                 </div>
             `;
