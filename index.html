@@ -35,7 +35,7 @@
                 </div>
                 
                 <!-- Navigation Tabs -->
-                <nav class="grid grid-cols-3 sm:flex gap-1.5 sm:gap-2 w-full sm:w-auto">
+                <nav class="grid grid-cols-2 sm:flex gap-1.5 sm:gap-2 w-full sm:w-auto">
                     <button id="tabDespachosBtn" onclick="switchModule('despachos', this)" class="tab-btn px-2 sm:px-3 py-2.5 sm:py-2 rounded-md text-xs font-bold transition-colors bg-amber-500 text-slate-950 flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-file-signature"></i>
                         <span>Despachos</span>
@@ -44,6 +44,11 @@
                         <i class="fa-solid fa-calculator"></i>
                         <span class="sm:hidden">Taxa</span>
                         <span class="hidden sm:inline">Calculadora de Taxa</span>
+                    </button>
+                    <button id="tabPrazoBtn" onclick="switchModule('prazo', this)" class="tab-btn px-2 sm:px-3 py-2.5 sm:py-2 rounded-md text-xs font-semibold transition-colors bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <span class="sm:hidden">Prazo</span>
+                        <span class="hidden sm:inline">Prazo Última Prisão</span>
                     </button>
                     <button id="tabGerenciamentoBtn" onclick="switchModule('gerenciamento', this)" class="tab-btn px-2 sm:px-3 py-2.5 sm:py-2 rounded-md text-xs font-semibold transition-colors bg-slate-700 hover:bg-slate-600 text-amber-400 border border-amber-500/30 flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-users-gear"></i>
@@ -216,29 +221,36 @@
                     </button>
                 </div>
 
+                <div class="bg-slate-900/50 border border-slate-700/70 rounded-lg p-3 text-xs text-slate-300 flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info text-amber-500 mt-0.5 shrink-0"></i>
+                    <span>A <strong>Data da Prisão</strong> é opcional: se informada e tiver <strong>mais de 3 meses</strong> (acima de 90 dias), aquela prisão não é cobrada na taxa nem registrada na decisão.</span>
+                </div>
+
                 <div id="prisaoContainer" class="space-y-3">
                     <div class="prisaon-row bg-slate-900/60 p-3 rounded-lg border border-slate-700 space-y-2.5 transition-colors">
-                        <div class="sm:flex sm:items-end sm:gap-3 space-y-2.5 sm:space-y-0">
-                            <div class="grid grid-cols-2 gap-2.5 flex-1">
-                                <div>
-                                    <label class="block text-xs text-slate-400 mb-1">Horas</label>
-                                    <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-slate-400 mb-1">Minutos</label>
-                                    <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
-                                </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Horas</label>
+                                <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
                             </div>
-                            <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
-                                <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:text-right">0 meses (R$ 0,00)</span>
-                                <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 rounded text-xs font-bold transition shrink-0">
-                                    Excluir
-                                </button>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Minutos</label>
+                                <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
                             </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Data da Prisão <span class="text-slate-500">(Opcional)</span></label>
+                                <input type="date" class="input-data-prisao w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" onchange="liveCalculateReab()" oninput="liveCalculateReab()">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 pt-1 border-t border-slate-800/80">
+                            <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90">0 meses (R$ 0,00)</span>
+                            <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 sm:py-1.5 rounded text-xs font-bold transition shrink-0">
+                                Excluir
+                            </button>
                         </div>
                         <div class="aviso-limite-linha hidden text-xs text-red-300 bg-red-950/80 border border-red-700/70 rounded px-3 py-2 flex items-center gap-2">
                             <i class="fa-solid fa-triangle-exclamation text-red-400 shrink-0"></i>
-                            <span>Esta prisão ultrapassa <strong>220 meses</strong>. O valor não pode ser contabilizado nem registrado na decisão.</span>
+                            <span class="texto-aviso-linha">Esta prisão ultrapassa <strong>220 meses</strong>. O valor não pode ser contabilizado nem registrado na decisão.</span>
                         </div>
                     </div>
                 </div>
@@ -299,10 +311,9 @@
                         </div>
                     </div>
 
-                    <!-- Aviso Geral caso alguma prisão ultrapasse 220 meses -->
                     <div id="avisoGeralLimite220" class="hidden text-xs text-red-300 bg-red-950/80 border border-red-700/80 rounded p-2.5 flex items-start gap-2">
                         <i class="fa-solid fa-circle-exclamation text-red-400 mt-0.5 shrink-0"></i>
-                        <span><strong>Aviso:</strong> Uma ou mais prisões ultrapassaram o limite individual de <strong>220 meses</strong> e <strong>não foram contabilizadas</strong> no total abaixo nem serão registradas na decisão.</span>
+                        <span id="textoAvisoGeral"><strong>Aviso:</strong> Uma ou mais prisões não foram contabilizadas no total abaixo nem serão registradas na decisão.</span>
                     </div>
 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -319,7 +330,66 @@
             </div>
         </section>
 
-        <!-- ================= MÓDULO 3: GERENCIAMENTO DE EQUIPE ================= -->
+        <!-- ================= MÓDULO 3: PRAZO ÚLTIMA PRISÃO (LIMPEZA DE FICHA) ================= -->
+        <section id="modulePrazo" class="module-section hidden space-y-5">
+            <div class="bg-slate-800 p-4 sm:p-6 rounded-lg border border-slate-700 shadow-lg space-y-4 sm:space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
+                    <h2 class="text-base sm:text-lg font-bold text-amber-500">
+                        <i class="fa-solid fa-calendar-check mr-1.5"></i> Prazo da Última Prisão para Limpeza de Ficha
+                    </h2>
+                    <button onclick="resetarAbaPrazo()" title="Limpar campos desta aba" class="bg-slate-700 hover:bg-slate-600 active:bg-slate-500 text-amber-400 border border-amber-500/30 px-3 py-2 sm:py-1.5 rounded text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i> Limpar Campos
+                    </button>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-700/80 rounded-lg p-3.5 text-xs text-slate-300 flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-info text-amber-500 mt-0.5 shrink-0"></i>
+                    <span>Para iniciar o pedido de <strong>limpeza de ficha</strong>, é exigido o prazo mínimo de <strong>7 dias</strong> após a data da última prisão.</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <div>
+                        <label for="dataUltimaPrisao" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Data da Última Prisão</label>
+                        <input type="date" id="dataUltimaPrisao" onchange="calcularPrazoLimpeza()" oninput="calcularPrazoLimpeza()" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label for="horaUltimaPrisao" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Hora da Prisão (Opcional)</label>
+                        <input type="time" id="horaUltimaPrisao" onchange="calcularPrazoLimpeza()" oninput="calcularPrazoLimpeza()" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <!-- Painel de Resultados do Prazo -->
+                <div class="bg-slate-950 border border-slate-700 p-4 rounded-lg space-y-4">
+                    <div id="statusPrazoBadge" class="text-xs font-bold uppercase tracking-wider px-3 py-2 rounded border bg-slate-900 border-slate-700 text-slate-400 inline-flex items-center gap-2">
+                        <i class="fa-solid fa-clock"></i>
+                        <span>Aguardando data da última prisão</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-lg">
+                            <span class="block text-xs text-slate-400">Dias Já Contados</span>
+                            <span id="lblDiasContados" class="text-xl font-bold text-amber-400 mt-1 block">0 dias</span>
+                        </div>
+
+                        <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-lg">
+                            <span class="block text-xs text-slate-400">Dias Faltando (Mín. 7 dias)</span>
+                            <span id="lblDiasFaltando" class="text-xl font-bold text-slate-200 mt-1 block">7 dias</span>
+                        </div>
+
+                        <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-lg">
+                            <span class="block text-xs text-slate-400">Data para Solicitar Limpeza</span>
+                            <span id="lblDataLiberacao" class="text-lg font-bold text-emerald-400 mt-1 block">--/--/----</span>
+                        </div>
+                    </div>
+
+                    <p id="detalhePrazoTexto" class="text-xs text-slate-400">
+                        Informe a data da última prisão para verificar quantos dias já passaram, quantos faltam e quando a solicitação poderá ser feita.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MÓDULO 4: GERENCIAMENTO DE EQUIPE ================= -->
         <section id="moduleGerenciamento" class="module-section hidden space-y-5">
             <!-- Formulário de Cadastro -->
             <div class="bg-slate-800 p-4 sm:p-6 rounded-lg border border-slate-700 shadow-lg space-y-4">
@@ -399,9 +469,9 @@
             </div>
         </section>
 
-        <!-- BOTÕES PRINCIPAIS DE AÇÃO (DESPACHOS / TAXAS) -->
+        <!-- BOTÕES PRINCIPAIS DE AÇÃO (DESPACHOS / TAXAS / PRAZO) -->
         <div id="painelBotoesAcao" class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
-            <button onclick="executeModuleAction()" class="w-full sm:flex-1 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-950 font-bold py-3.5 sm:py-3 px-6 rounded-lg shadow transition uppercase tracking-wider text-sm">
+            <button id="btnGerarPrincipal" onclick="executeModuleAction()" class="w-full sm:flex-1 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-950 font-bold py-3.5 sm:py-3 px-6 rounded-lg shadow transition uppercase tracking-wider text-sm">
                 <i class="fa-solid fa-bolt mr-1.5"></i> Gerar Decisão
             </button>
             <button onclick="clearAll()" class="w-full sm:w-auto bg-red-900/80 hover:bg-red-800 active:bg-red-700 text-white border border-red-700 font-bold py-3.5 sm:py-3 px-6 rounded-lg shadow transition uppercase tracking-wider text-sm">
@@ -415,10 +485,25 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span id="titleTexto1" class="text-xs sm:text-sm font-bold text-amber-500 uppercase">Texto Judicial / Decisão:</span>
                     <button onclick="copySpecificText('outputText')" class="w-full sm:w-auto text-xs bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 px-3.5 py-2 sm:py-1.5 rounded text-white font-bold transition text-center">
-                        <i class="fa-regular fa-copy mr-1"></i> Copiar Texto Acima
+                        <i class="fa-regular fa-copy mr-1"></i> Copiar Texto Abaixo
                     </button>
                 </div>
                 <textarea id="outputText" readonly rows="10" class="w-full bg-slate-950 border border-slate-700 rounded p-3 text-slate-200 font-mono text-xs sm:text-sm focus:outline-none"></textarea>
+            </div>
+
+            <!-- DESTAQUE COMPROVANTE DE PAGAMENTO PARA COLAR NO DISCORD -->
+            <div id="wrapperComprovanteDiscord" class="hidden space-y-2 pt-3 border-t border-slate-700">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm font-bold text-amber-400 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-receipt"></i> Destaque - Comprovante de Pagamento:
+                    </span>
+                    <button onclick="copySpecificText('outputComprovanteDiscord')" class="w-full sm:w-auto text-xs bg-amber-500 hover:bg-amber-600 active:bg-amber-700 px-3.5 py-2 sm:py-1.5 rounded text-slate-950 font-bold transition text-center">
+                        <i class="fa-regular fa-copy mr-1"></i> Copiar Aviso de Comprovante
+                    </button>
+                </div>
+                <div class="bg-amber-500/10 border-l-4 border-amber-500 rounded-r-lg p-3">
+                    <textarea id="outputComprovanteDiscord" readonly rows="3" class="w-full bg-slate-950/90 border border-amber-500/40 rounded p-3 text-amber-100 font-mono text-xs sm:text-sm focus:outline-none"></textarea>
+                </div>
             </div>
 
             <div id="wrapperTexto2" class="hidden space-y-2 pt-3 border-t border-slate-700">
@@ -523,7 +608,9 @@
     <script>
         const SENHA_GERENCIAMENTO = "1385";
         const LIMITE_MAX_MESES_PRISAO = 220;
+        const LIMITE_DIAS_COBRANCA_3_MESES = 90;
         const VALOR_POR_MES = 28000;
+        const DIAS_MINIMOS_LIMPEZA_FICHA = 7;
         
         const firebaseConfig = {
             databaseURL: "https://sistema-judiciario-rp-default-rtdb.firebaseio.com/"
@@ -541,7 +628,54 @@
             return "R$ " + valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        // Controle do Modal de Senha com máscara (*)
+        function verificarPrisaoMaisDe3Meses(dataStr) {
+            if (!dataStr) return { passou3Meses: false, diasDecorridos: 0 };
+            const partes = dataStr.split("-").map(Number);
+            if (partes.length !== 3) return { passou3Meses: false, diasDecorridos: 0 };
+
+            const inicioDiaPrisao = new Date(partes[0], partes[1] - 1, partes[2], 0, 0, 0, 0);
+            const agora = new Date();
+            const inicioDiaHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), 0, 0, 0, 0);
+            const msPorDia = 1000 * 60 * 60 * 24;
+
+            const diasDecorridos = Math.floor((inicioDiaHoje - inicioDiaPrisao) / msPorDia);
+            return {
+                passou3Meses: diasDecorridos > LIMITE_DIAS_COBRANCA_3_MESES,
+                diasDecorridos: diasDecorridos
+            };
+        }
+
+        function criarLinhaPrisaoHtml() {
+            return `
+                <div class="prisaon-row bg-slate-900/60 p-3 rounded-lg border border-slate-700 space-y-2.5 transition-colors">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Horas</label>
+                            <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Minutos</label>
+                            <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Data da Prisão <span class="text-slate-500">(Opcional)</span></label>
+                            <input type="date" class="input-data-prisao w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" onchange="liveCalculateReab()" oninput="liveCalculateReab()">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 pt-1 border-t border-slate-800/80">
+                        <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90">0 meses (R$ 0,00)</span>
+                        <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 sm:py-1.5 rounded text-xs font-bold transition shrink-0">
+                            Excluir
+                        </button>
+                    </div>
+                    <div class="aviso-limite-linha hidden text-xs text-red-300 bg-red-950/80 border border-red-700/70 rounded px-3 py-2 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-red-400 shrink-0"></i>
+                        <span class="texto-aviso-linha">Esta prisão ultrapassa <strong>220 meses</strong>. O valor não pode ser contabilizado nem registrado na decisão.</span>
+                    </div>
+                </div>
+            `;
+        }
+
         function solicitarAutenticacao(callbackSucesso) {
             if (usuarioAutenticado) {
                 callbackSucesso();
@@ -1032,6 +1166,7 @@
             const subtitle = document.getElementById('mainSubtitle');
             const icon = document.getElementById('mainIcon');
             const painelBotoes = document.getElementById('painelBotoesAcao');
+            const btnGerar = document.getElementById('btnGerarPrincipal');
 
             painelBotoes.classList.remove("hidden");
 
@@ -1040,12 +1175,21 @@
                 title.innerText = "SISTEMA JUDICIÁRIO RP";
                 subtitle.innerText = "Módulo de Despachos e Portes";
                 icon.className = "fa-solid fa-scale-balanced text-amber-500 text-xl sm:text-2xl shrink-0";
+                btnGerar.innerHTML = '<i class="fa-solid fa-bolt mr-1.5"></i> Gerar Decisão';
             } else if (moduleName === 'taxas') {
                 document.getElementById('moduleTaxas').classList.remove('hidden');
                 title.innerText = "TAXA DE REABILITAÇÃO";
                 subtitle.innerText = "Cálculo de Penas e Taxas de Limpeza";
                 icon.className = "fa-solid fa-calculator text-amber-500 text-xl sm:text-2xl shrink-0";
+                btnGerar.innerHTML = '<i class="fa-solid fa-bolt mr-1.5"></i> Gerar Decisão';
                 liveCalculateReab();
+            } else if (moduleName === 'prazo') {
+                document.getElementById('modulePrazo').classList.remove('hidden');
+                title.innerText = "PRAZO DA ÚLTIMA PRISÃO";
+                subtitle.innerText = "Carência Mínima de 7 Dias para Limpeza de Ficha";
+                icon.className = "fa-solid fa-calendar-days text-amber-500 text-xl sm:text-2xl shrink-0";
+                btnGerar.innerHTML = '<i class="fa-solid fa-calendar-check mr-1.5"></i> Gerar Resumo do Prazo';
+                calcularPrazoLimpeza();
             } else {
                 document.getElementById('moduleGerenciamento').classList.remove('hidden');
                 title.innerText = "GERENCIAMENTO DA EQUIPE";
@@ -1085,33 +1229,9 @@
 
         function addPrisaoRow() {
             const container = document.getElementById("prisaoContainer");
-            const newRow = document.createElement("div");
-            newRow.className = "prisaon-row bg-slate-900/60 p-3 rounded-lg border border-slate-700 space-y-2.5 transition-colors";
-            newRow.innerHTML = `
-                <div class="sm:flex sm:items-end sm:gap-3 space-y-2.5 sm:space-y-0">
-                    <div class="grid grid-cols-2 gap-2.5 flex-1">
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Horas</label>
-                            <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Minutos</label>
-                            <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
-                        <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:text-right">0 meses (R$ 0,00)</span>
-                        <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 rounded text-xs font-bold transition shrink-0">
-                            Excluir
-                        </button>
-                    </div>
-                </div>
-                <div class="aviso-limite-linha hidden text-xs text-red-300 bg-red-950/80 border border-red-700/70 rounded px-3 py-2 flex items-center gap-2">
-                    <i class="fa-solid fa-triangle-exclamation text-red-400 shrink-0"></i>
-                    <span>Esta prisão ultrapassa <strong>220 meses</strong>. O valor não pode ser contabilizado nem registrado na decisão.</span>
-                </div>
-            `;
-            container.appendChild(newRow);
+            const wrapper = document.createElement("div");
+            wrapper.innerHTML = criarLinhaPrisaoHtml();
+            container.appendChild(wrapper.firstElementChild);
             liveCalculateReab();
         }
 
@@ -1122,10 +1242,12 @@
 
         function liveCalculateReab() {
             let totalMesesValidos = 0;
-            let existePrisaoExcedente = false;
+            let existePrisaoExcedente220 = false;
+            let existePrisaoAcima3Meses = false;
 
             const listaUnitariaEl = document.getElementById("lblMesesUnitariosLista");
             const avisoGeralEl = document.getElementById("avisoGeralLimite220");
+            const textoAvisoGeralEl = document.getElementById("textoAvisoGeral");
 
             if (listaUnitariaEl) listaUnitariaEl.innerHTML = "";
 
@@ -1137,23 +1259,43 @@
             rows.forEach((row, index) => {
                 const horas = parseInt(row.querySelector(".input-horas").value) || 0;
                 const minutes = parseInt(row.querySelector(".input-minutos").value) || 0;
+                const dataPrisaoVal = row.querySelector(".input-data-prisao") ? row.querySelector(".input-data-prisao").value : "";
+
                 const mesesLinha = (horas * 60) + minutes;
                 const valorLinha = mesesLinha * VALOR_POR_MES;
                 const valorLinhaFormatado = formatarMoedaBRL(valorLinha);
-                const excedeuLimite = mesesLinha > LIMITE_MAX_MESES_PRISAO;
+
+                const excedeuLimite220 = mesesLinha > LIMITE_MAX_MESES_PRISAO;
+                const infoData = verificarPrisaoMaisDe3Meses(dataPrisaoVal);
+                const excedeu3Meses = infoData.passou3Meses;
+                const bloqueadaCobranca = excedeuLimite220 || excedeu3Meses;
 
                 const lblUnitarioLinha = row.querySelector(".lbl-meses-unitario");
                 const avisoLinha = row.querySelector(".aviso-limite-linha");
+                const textoAvisoLinha = row.querySelector(".texto-aviso-linha");
 
-                if (excedeuLimite) {
-                    existePrisaoExcedente = true;
+                let motivosBloqueio = [];
+                if (excedeuLimite220) {
+                    existePrisaoExcedente220 = true;
+                    motivosBloqueio.push("ultrapassa <strong>220 meses</strong>");
+                }
+                if (excedeu3Meses) {
+                    existePrisaoAcima3Meses = true;
+                    motivosBloqueio.push(`tem <strong>mais de 3 meses</strong> (${infoData.diasDecorridos} dias)`);
+                }
+
+                if (bloqueadaCobranca) {
                     row.classList.remove("border-slate-700");
                     row.classList.add("border-red-600/80");
 
-                    if (avisoLinha) avisoLinha.classList.remove("hidden");
+                    if (avisoLinha && textoAvisoLinha) {
+                        avisoLinha.classList.remove("hidden");
+                        textoAvisoLinha.innerHTML = `Esta prisão ${motivosBloqueio.join(" e ")}. O valor não pode ser cobrado nem registrado na decisão.`;
+                    }
                     if (lblUnitarioLinha) {
-                        lblUnitarioLinha.className = "lbl-meses-unitario text-xs font-mono text-red-400 font-bold sm:text-right";
-                        lblUnitarioLinha.innerText = `${mesesLinha} meses (Não contabilizado)`;
+                        lblUnitarioLinha.className = "lbl-meses-unitario text-xs font-mono text-red-400 font-bold";
+                        const etiquetaMotivo = excedeu3Meses && !excedeuLimite220 ? "> 3 meses - Não cobrado" : "Não contabilizado";
+                        lblUnitarioLinha.innerText = `${mesesLinha} meses (${valorLinhaFormatado} - ${etiquetaMotivo})`;
                     }
                 } else {
                     totalMesesValidos += mesesLinha;
@@ -1162,17 +1304,17 @@
 
                     if (avisoLinha) avisoLinha.classList.add("hidden");
                     if (lblUnitarioLinha) {
-                        lblUnitarioLinha.className = "lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:text-right";
+                        lblUnitarioLinha.className = "lbl-meses-unitario text-xs font-mono text-amber-400/90";
                         lblUnitarioLinha.innerText = `${mesesLinha} ${mesesLinha === 1 ? 'mês' : 'meses'} (${valorLinhaFormatado})`;
                     }
                 }
 
-                // Exibe nos meses unitários com o valor correspondente
                 if (listaUnitariaEl) {
                     const badge = document.createElement("span");
-                    if (excedeuLimite) {
+                    if (bloqueadaCobranca) {
                         badge.className = "bg-red-950/90 border border-red-700 px-2.5 py-1 rounded text-red-300 font-mono";
-                        badge.innerText = `Prisão ${index + 1}: ${mesesLinha} meses (${valorLinhaFormatado} - Não contabilizado)`;
+                        const tagExtra = excedeu3Meses && !excedeuLimite220 ? "> 3 meses - Não cobrado" : "Não contabilizado";
+                        badge.innerText = `Prisão ${index + 1}: ${mesesLinha} meses (${valorLinhaFormatado} - ${tagExtra})`;
                     } else {
                         badge.className = "bg-slate-900 border border-slate-700 px-2.5 py-1 rounded text-amber-400 font-mono";
                         badge.innerText = `Prisão ${index + 1}: ${mesesLinha} ${mesesLinha === 1 ? 'mês' : 'meses'} (${valorLinhaFormatado})`;
@@ -1181,15 +1323,126 @@
                 }
             });
 
-            if (avisoGeralEl) {
-                if (existePrisaoExcedente) avisoGeralEl.classList.remove("hidden");
-                else avisoGeralEl.classList.add("hidden");
+            if (avisoGeralEl && textoAvisoGeralEl) {
+                if (existePrisaoExcedente220 || existePrisaoAcima3Meses) {
+                    let partesAviso = [];
+                    if (existePrisaoExcedente220) partesAviso.push("acima de <strong>220 meses</strong>");
+                    if (existePrisaoAcima3Meses) partesAviso.push("com <strong>mais de 3 meses</strong> (não cobráveis)");
+                    textoAvisoGeralEl.innerHTML = `<strong>Aviso:</strong> Uma ou mais prisões (${partesAviso.join(" e ")}) não foram contabilizadas no total abaixo nem serão registradas na decisão.`;
+                    avisoGeralEl.classList.remove("hidden");
+                } else {
+                    avisoGeralEl.classList.add("hidden");
+                }
             }
 
             const taxaTotal = totalMesesValidos * VALOR_POR_MES;
             document.getElementById("lblMeses").innerText = totalMesesValidos;
             document.getElementById("lblTaxa").innerText = formatarMoedaBRL(taxaTotal);
-            return { meses: totalMesesValidos, taxaTotal, existePrisaoExcedente };
+            return { meses: totalMesesValidos, taxaTotal, existePrisaoExcedente220, existePrisaoAcima3Meses };
+        }
+
+        function calcularPrazoLimpeza() {
+            const dataStr = document.getElementById("dataUltimaPrisao").value;
+            const horaStr = document.getElementById("horaUltimaPrisao").value;
+
+            const badgeEl = document.getElementById("statusPrazoBadge");
+            const diasContadosEl = document.getElementById("lblDiasContados");
+            const diasFaltandoEl = document.getElementById("lblDiasFaltando");
+            const dataLiberacaoEl = document.getElementById("lblDataLiberacao");
+            const detalheEl = document.getElementById("detalhePrazoTexto");
+
+            if (!dataStr) {
+                badgeEl.className = "text-xs font-bold uppercase tracking-wider px-3 py-2 rounded border bg-slate-900 border-slate-700 text-slate-400 inline-flex items-center gap-2";
+                badgeEl.innerHTML = '<i class="fa-solid fa-clock"></i><span>Aguardando data da última prisão</span>';
+                diasContadosEl.innerText = "0 dias";
+                diasFaltandoEl.innerText = `${DIAS_MINIMOS_LIMPEZA_FICHA} dias`;
+                dataLiberacaoEl.innerText = "--/--/----";
+                detalheEl.innerText = "Informe a data da última prisão para verificar quantos dias já passaram, quantos faltam e quando a solicitação poderá ser feita.";
+                return null;
+            }
+
+            const partes = dataStr.split("-").map(Number);
+            const ano = partes[0];
+            const mes = partes[1] - 1;
+            const dia = partes[2];
+
+            let horas = 0;
+            let minutos = 0;
+            if (horaStr) {
+                const hPartes = horaStr.split(":").map(Number);
+                horas = hPartes[0] || 0;
+                minutos = hPartes[1] || 0;
+            }
+
+            const dataPrisao = new Date(ano, mes, dia, horas, minutos, 0, 0);
+            const agora = new Date();
+
+            const inicioDiaPrisao = new Date(ano, mes, dia, 0, 0, 0, 0);
+            const inicioDiaHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), 0, 0, 0, 0);
+            const msPorDia = 1000 * 60 * 60 * 24;
+
+            let diasContados = Math.floor((inicioDiaHoje - inicioDiaPrisao) / msPorDia);
+            if (diasContados < 0) diasContados = 0;
+
+            const diasFaltando = Math.max(0, DIAS_MINIMOS_LIMPEZA_FICHA - diasContados);
+            const liberado = diasContados >= DIAS_MINIMOS_LIMPEZA_FICHA;
+
+            const dataLiberacao = new Date(dataPrisao.getTime());
+            dataLiberacao.setDate(dataLiberacao.getDate() + DIAS_MINIMOS_LIMPEZA_FICHA);
+
+            const dataPrisaoFormatada = dataPrisao.toLocaleDateString("pt-BR");
+            const dataLiberacaoFormatada = dataLiberacao.toLocaleDateString("pt-BR");
+            const horaFormatada = horaStr ? ` às ${horaStr}` : "";
+
+            diasContadosEl.innerText = `${diasContados} ${diasContados === 1 ? "dia" : "dias"}`;
+            diasFaltandoEl.innerText = `${diasFaltando} ${diasFaltando === 1 ? "dia" : "dias"}`;
+            dataLiberacaoEl.innerText = dataLiberacaoFormatada;
+
+            if (liberado) {
+                badgeEl.className = "text-xs font-bold uppercase tracking-wider px-3 py-2 rounded border bg-emerald-950/80 border-emerald-700/70 text-emerald-300 inline-flex items-center gap-2";
+                badgeEl.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Liberado para solicitar limpeza de ficha (mínimo de 7 dias atingido)</span>';
+                detalheEl.innerText = `Última prisão em ${dataPrisaoFormatada}${horaFormatada}. Já se passaram ${diasContados} ${diasContados === 1 ? "dia" : "dias"} (liberado desde ${dataLiberacaoFormatada}).`;
+            } else {
+                badgeEl.className = "text-xs font-bold uppercase tracking-wider px-3 py-2 rounded border bg-amber-950/80 border-amber-700/70 text-amber-300 inline-flex items-center gap-2";
+                badgeEl.innerHTML = `<i class="fa-solid fa-hourglass-half"></i><span>Ainda não pode solicitar — faltam ${diasFaltando} ${diasFaltando === 1 ? "dia" : "dias"}</span>`;
+                detalheEl.innerText = `Última prisão em ${dataPrisaoFormatada}${horaFormatada}. Já contaram ${diasContados} ${diasContados === 1 ? "dia" : "dias"}; poderá solicitar limpeza de ficha a partir de ${dataLiberacaoFormatada}${horaFormatada}.`;
+            }
+
+            return {
+                dataPrisaoFormatada,
+                horaFormatada,
+                diasContados,
+                diasFaltando,
+                dataLiberacaoFormatada,
+                liberado
+            };
+        }
+
+        function generatePrazoSummary() {
+            const info = calcularPrazoLimpeza();
+            document.getElementById("wrapperTexto2").classList.add("hidden");
+            document.getElementById("wrapperComprovanteDiscord").classList.add("hidden");
+            document.getElementById("titleTexto1").innerText = "Resumo do Prazo - Limpeza de Ficha:";
+
+            if (!info) {
+                document.getElementById("outputText").value = "Informe a data da última prisão para gerar o cálculo de limpeza de ficha (mínimo de 7 dias).";
+                document.getElementById("outputContainer").classList.remove("hidden");
+                return;
+            }
+
+            const statusTexto = info.liberado
+                ? "LIBERADO PARA INICIAR LIMPEZA DE FICHA"
+                : `AGUARDANDO CARÊNCIA (${info.diasFaltando} ${info.diasFaltando === 1 ? "dia restante" : "dias restantes"})`;
+
+            const textoPrazo = `**📅 ANÁLISE DE PRAZO - LIMPEZA DE FICHA**\n\n` +
+                               `• **Última Prisão:** ${info.dataPrisaoFormatada}${info.horaFormatada}\n` +
+                               `• **Dias Já Contados:** ${info.diasContados} ${info.diasContados === 1 ? "dia" : "dias"}\n` +
+                               `• **Dias Restantes (Mínimo 7 dias):** ${info.diasFaltando} ${info.diasFaltando === 1 ? "dia" : "dias"}\n` +
+                               `• **Data Mínima para Solicitação:** ${info.dataLiberacaoFormatada}${info.horaFormatada}\n` +
+                               `• **Situação:** **${statusTexto}**`;
+
+            document.getElementById("outputText").value = textoPrazo;
+            document.getElementById("outputContainer").classList.remove("hidden");
         }
 
         async function executeModuleAction() {
@@ -1241,6 +1494,8 @@
                 }
 
                 generateReabDecision();
+            } else if (currentModule === 'prazo') {
+                generatePrazoSummary();
             }
 
             if (houveMudancaNuvem) {
@@ -1306,6 +1561,7 @@
 
             let finalText = "";
             document.getElementById("wrapperTexto2").classList.add("hidden");
+            document.getElementById("wrapperComprovanteDiscord").classList.add("hidden");
             document.getElementById("titleTexto1").innerText = "Texto Judicial / Decisão:";
 
             if (status === "1") {
@@ -1385,7 +1641,6 @@
             const clienteNome = document.getElementById("reabClienteNome").value.toUpperCase() || "NOME DO CLIENTE";
             const clienteRP = document.getElementById("reabClienteRP").value || "0000";
 
-            // Contabiliza apenas prisões dentro do limite (<= 220 meses)
             const valorFormatado = formatarMoedaBRL(dataData.taxaTotal);
             document.getElementById("wrapperTexto2").classList.add("hidden");
             document.getElementById("titleTexto1").innerText = "Texto Judicial / Decisão:";
@@ -1394,13 +1649,18 @@
                          `Constato a Aptidão do requerente no Laudo anexado aos autos.\n\n` +
                          `Meses Válidos para Limpeza de Ficha: ${dataData.meses} meses.\n\n` +
                          `**VALOR DA TAXA DE REABILITAÇÃO: ${valorFormatado}**\n\n` +
-                         `DETERMINO o prazo improrrogável de até 3 dias para que o pagamento integral seja efetivado diretamente ao Juiz ${juizM} ${dadosJuiz.nome} | ${dadosJuiz.idInGame}\n\n` +
+                         `DETERMINO o prazo improrrogável de até 3 dias para que o pagamento integral seja efetivado diretamente ao Juiz ${juizM} ${dadosJuiz.nome} pelo Passaporte ${dadosJuiz.idInGame}\n\n` +
                          `---\n\n` +
                          `**Juiz:** ${juizM}\n` +
                          `**Advogado:** ${advM}\n` +
                          `**Requerente/Cliente:** ${clienteNome} (Passaporte: ${clienteRP}) | ${clienteM}`;
 
+            const avisoComprovanteDiscord =
+                `> **⚠️ AVISO: É NECESSÁRIO ENVIAR O COMPROVANTE DE PAGAMENTO PARA QUE O PAGAMENTO SEJA CONFIRMADO E A FICHA SEJA LIMPADA.**`;
+
             document.getElementById("outputText").value = output;
+            document.getElementById("outputComprovanteDiscord").value = avisoComprovanteDiscord;
+            document.getElementById("wrapperComprovanteDiscord").classList.remove("hidden");
             document.getElementById("outputContainer").classList.remove("hidden");
         }
 
@@ -1449,6 +1709,8 @@
             document.getElementById("txtArmamento").value = "PX4 com 80 munições";
             document.getElementById("outputText").value = "";
             document.getElementById("outputText2").value = "";
+            document.getElementById("outputComprovanteDiscord").value = "";
+            document.getElementById("wrapperComprovanteDiscord").classList.add("hidden");
             document.getElementById("outputContainer").classList.add("hidden");
             
             toggleFields();
@@ -1468,35 +1730,12 @@
             document.getElementById("reabClienteId").value = "";
             document.getElementById("reabClienteRP").value = "";
 
-            document.getElementById("prisaoContainer").innerHTML = `
-                <div class="prisaon-row bg-slate-900/60 p-3 rounded-lg border border-slate-700 space-y-2.5 transition-colors">
-                    <div class="sm:flex sm:items-end sm:gap-3 space-y-2.5 sm:space-y-0">
-                        <div class="grid grid-cols-2 gap-2.5 flex-1">
-                            <div>
-                                <label class="block text-xs text-slate-400 mb-1">Horas</label>
-                                <input type="number" inputmode="numeric" class="input-horas w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
-                            </div>
-                            <div>
-                                <label class="block text-xs text-slate-400 mb-1">Minutos</label>
-                                <input type="number" inputmode="numeric" class="input-minutos w-full bg-slate-900 border border-slate-700 rounded p-2.5 sm:p-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500" placeholder="0" min="0" oninput="liveCalculateReab()">
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
-                            <span class="lbl-meses-unitario text-xs font-mono text-amber-400/90 sm:text-right">0 meses (R$ 0,00)</span>
-                            <button onclick="removePrisaoRow(this)" class="bg-red-900/70 hover:bg-red-800 active:bg-red-700 text-red-200 border border-red-700 px-3 py-2 rounded text-xs font-bold transition shrink-0">
-                                Excluir
-                            </button>
-                        </div>
-                    </div>
-                    <div class="aviso-limite-linha hidden text-xs text-red-300 bg-red-950/80 border border-red-700/70 rounded px-3 py-2 flex items-center gap-2">
-                        <i class="fa-solid fa-triangle-exclamation text-red-400 shrink-0"></i>
-                        <span>Esta prisão ultrapassa <strong>220 meses</strong>. O valor não pode ser contabilizado nem registrado na decisão.</span>
-                    </div>
-                </div>
-            `;
+            document.getElementById("prisaoContainer").innerHTML = criarLinhaPrisaoHtml();
 
             document.getElementById("outputText").value = "";
             document.getElementById("outputText2").value = "";
+            document.getElementById("outputComprovanteDiscord").value = "";
+            document.getElementById("wrapperComprovanteDiscord").classList.add("hidden");
             document.getElementById("outputContainer").classList.add("hidden");
 
             atualizarSelectsEListas();
@@ -1504,14 +1743,28 @@
             mostrarToast();
         }
 
+        function resetarAbaPrazo() {
+            document.getElementById("dataUltimaPrisao").value = "";
+            document.getElementById("horaUltimaPrisao").value = "";
+            document.getElementById("outputText").value = "";
+            document.getElementById("outputText2").value = "";
+            document.getElementById("outputComprovanteDiscord").value = "";
+            document.getElementById("wrapperComprovanteDiscord").classList.add("hidden");
+            document.getElementById("outputContainer").classList.add("hidden");
+            calcularPrazoLimpeza();
+            mostrarToast();
+        }
+
         function clearAll() {
             resetarAbaDespachos();
             resetarAbaCalculadora();
+            resetarAbaPrazo();
         }
 
         window.onload = function() {
             toggleFields();
             liveCalculateReab();
+            calcularPrazoLimpeza();
         };
     </script>
 </body>
